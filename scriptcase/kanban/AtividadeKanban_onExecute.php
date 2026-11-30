@@ -185,8 +185,7 @@ if (isset({crmStatus[0][0]})) {
             'id' => 'status_' . (int)$crmStatusRow[0],
             'status_id' => (int)$crmStatusRow[0],
             'name' => $crmStatusRow[1],
-            'cards' => array(),
-            'total' => 0
+            'cards' => array()
         );
     }
 }
@@ -198,12 +197,11 @@ foreach ($crmStatusIds as $crmStatusId) {
     $sqlCards = "SELECT
                     Atividade.idAtividade,
                     Atividade.titulo,
-                    Orcamento.valorTotal,
                     Atividade.data,
-                    Orcamento.dataInicio,
-                    Orcamento.dataFinal,
                     ultimaAtividadeDataKanban.dataUltimaAtividade,
-                    AtividadeParametroAgrupador.agrupador
+                    AtividadeParametroAgrupador.agrupador,
+                    AtividadeParametroCategoria.categoria,
+                    AtividadeParametroTipo.tipo
                  FROM Atividade
                  LEFT JOIN AtividadeProduto
                     ON AtividadeProduto.idAtividade = Atividade.idAtividade
@@ -219,6 +217,10 @@ foreach ($crmStatusIds as $crmStatusId) {
                     ON Atividade.status = AtividadeParametroStatus.id
                  LEFT JOIN AtividadeParametroAgrupador
                     ON AtividadeParametroStatus.agrupador = AtividadeParametroAgrupador.idAgrupador
+                 LEFT JOIN AtividadeParametroCategoria
+                    ON Atividade.categoria = AtividadeParametroCategoria.id
+                 LEFT JOIN AtividadeParametroTipo
+                    ON Atividade.tipo = AtividadeParametroTipo.idTipo
                  WHERE Atividade.idProprietario IN ([proprietario])
                    AND Atividade.status = " . (int)$crmStatusId . "
                    AND " . $filtroPorGrupo . "
@@ -228,31 +230,12 @@ foreach ($crmStatusIds as $crmStatusId) {
                  LIMIT 10";
     sc_lookup(crmCards, $sqlCards);
 
-    // Total da coluna calculado sobre todas as atividades filtradas (não apenas os 10 cards exibidos).
-    $sqlTotalStatus = "SELECT SUM(Orcamento.valorTotal)
-                       FROM Orcamento
-                       INNER JOIN (
-                           SELECT DISTINCT Atividade.idAtividade
-                           FROM Atividade
-                           LEFT JOIN AtividadeProduto ON AtividadeProduto.idAtividade = Atividade.idAtividade
-                           LEFT JOIN Cliente ON Cliente.idCliente = Atividade.idCliente
-                           LEFT JOIN ultimaAtividadeDataKanban ON ultimaAtividadeDataKanban.IDAtividade = Atividade.idAtividade
-                           LEFT JOIN AtividadeParametroStatus ON AtividadeParametroStatus.id = Atividade.status
-                           WHERE Atividade.idProprietario IN ([proprietario])
-                             AND Atividade.status = " . (int)$crmStatusId . "
-                             AND " . $filtroPorGrupo . "
-                             AND [filtroKanban]
-                       ) CRM_AtividadesFiltradas ON CRM_AtividadesFiltradas.idAtividade = Orcamento.idAtividade";
-    sc_lookup(crmTotal, $sqlTotalStatus);
-    $crmTotalStatus = (isset({crmTotal[0][0]}) && {crmTotal[0][0]} !== null) ? (float){crmTotal[0][0]} : 0;
-
     if (isset({crmCards[0][0]})) {
         foreach ({crmCards} as $crmCardRow) {
             $crmCardId = (int)$crmCardRow[0];
             $crmCardTitle = (string)$crmCardRow[1];
-            $crmValue = (float)$crmCardRow[2];
-            $crmLastActivity = $crmCardRow[6];
-            $crmGroupStatus = $crmCardRow[7];
+            $crmLastActivity = $crmCardRow[3];
+            $crmGroupStatus = $crmCardRow[4];
 
             $crmDaysAgo = 0;
             if (!empty($crmLastActivity)) {
@@ -274,17 +257,15 @@ foreach ($crmStatusIds as $crmStatusId) {
             $crmBoards[$crmStatusId]['cards'][] = array(
                 'id' => $crmCardId,
                 'title' => $crmCardTitle,
-                'value' => $crmValue,
-                'date' => $crmCardRow[3],
-                'start' => $crmCardRow[4],
-                'end' => $crmCardRow[5],
-                'last_activity' => $crmLastActivity,
+                'date' => $crmCardRow[2],
+                'category' => $crmCardRow[5],
+                'type' => $crmCardRow[6],
                 'days' => $crmDaysAgo,
                 'color' => $crmColor
             );
         }
     }
-    $crmBoards[$crmStatusId]['total'] = $crmTotalStatus;
+
 }
 
 $crmJsonBoards = json_encode(array_values($crmBoards), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
@@ -312,7 +293,7 @@ $crmJsonFilters = json_encode(array(
 .crm-column{flex:1 0 245px;max-width:320px;background:#f3f6fa;border:1px solid #e0e6ed;border-radius:10px;min-height:250px}
 .crm-column-head{padding:10px;background:#fff;border-radius:10px 10px 0 0;border-bottom:1px solid #e3e8ef}
 .crm-column-title{font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
-.crm-column-meta{font-size:11px;color:#64748b;margin-top:5px}
+
 .crm-card-list{padding:8px;min-height:180px}
 .crm-card{background:white;border:1px solid #e2e8f0;border-left:5px solid #22c55e;border-radius:8px;padding:9px;margin-bottom:8px;box-shadow:0 1px 2px #0000000b;cursor:grab}
 .crm-card.yellow{border-left-color:#eab308}.crm-card.orange{border-left-color:#f97316}.crm-card.red{border-left-color:#ef4444}
@@ -321,8 +302,8 @@ $crmJsonFilters = json_encode(array(
 .crm-edit-title{border:0;background:#f1f5f9;border-radius:4px;padding:1px 5px;color:#64748b;cursor:pointer;font-size:11px}
 .crm-card-title input{width:100%;font-size:12px;border:1px solid #93c5fd;border-radius:4px;padding:3px}
 .crm-card-id{font-size:10px;color:#64748b;white-space:nowrap}
-.crm-card-value{font-size:12px;font-weight:700;color:#0f766e;margin-bottom:5px}
-.crm-card-dates{font-size:10px;color:#64748b;display:flex;flex-direction:column;gap:2px}
+.crm-card-info{font-size:10px;color:#64748b;display:flex;flex-direction:column;gap:3px}
+.crm-card-date{font-size:12px;font-weight:700;color:#0f766e;margin-bottom:5px}
 .crm-drop-hint{font-size:10px;color:#94a3b8;text-align:center;padding:12px}
 .crm-empty{font-size:11px;color:#94a3b8;text-align:center;padding:14px}
 .crm-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:none;align-items:center;justify-content:center;padding:2vh}
@@ -385,7 +366,6 @@ $crmJsonFilters = json_encode(array(
   const filters = <?php echo $crmJsonFilters ?: '{}'; ?>;
   const container = document.getElementById('crm-columns');
 
-  function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
   function date(v){if(!v)return '—';const d=new Date(String(v).replace(' ','T'));if(isNaN(d))return String(v);return d.toLocaleDateString('pt-BR');}
   function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function render(){
@@ -394,14 +374,14 @@ $crmJsonFilters = json_encode(array(
       const col=document.createElement('section');
       col.className='crm-column';
       col.dataset.status=board.status_id;
-      col.innerHTML='<header class="crm-column-head"><div class="crm-column-title"><span>'+escapeHtml(board.name)+'</span><span>'+board.cards.length+'</span></div><div class="crm-column-meta">Total: '+money(board.total)+'</div></header><div class="crm-card-list" data-status="'+board.status_id+'"></div>';
+      col.innerHTML='<header class="crm-column-head"><div class="crm-column-title"><span>'+escapeHtml(board.name)+'</span><span>'+board.cards.length+'</span></div></header><div class="crm-card-list" data-status="'+board.status_id+'"></div>';
       const list=col.querySelector('.crm-card-list');
       board.cards.forEach(card=>{
         const el=document.createElement('article');
         el.className='crm-card '+card.color;
         el.draggable=true;
         el.dataset.id=card.id;
-        el.innerHTML='<div class="crm-card-title"><span class="crm-card-id">#'+card.id+'</span><span class="crm-title-text">'+escapeHtml(card.title)+'</span><button class="crm-edit-title" type="button" title="Editar título">✎</button></div><div class="crm-card-value">'+money(card.value)+'</div><div class="crm-card-dates"><span>Evento: '+date(card.date)+'</span><span>Orçamento: '+date(card.start)+' — '+date(card.end)+'</span><span>Última atividade: '+date(card.last_activity)+'</span></div>';
+        el.innerHTML='<div class="crm-card-title"><span class="crm-card-id">#'+card.id+'</span><span class="crm-title-text">'+escapeHtml(card.title)+'</span><button class="crm-edit-title" type="button" title="Editar título">✎</button></div><div class="crm-card-date">Data: '+date(card.date)+'</div><div class="crm-card-info"><span>Categoria: '+escapeHtml(card.category||'—')+'</span><span>Tipo: '+escapeHtml(card.type||'—')+'</span></div>';
         el.querySelector('.crm-edit-title').addEventListener('click',e=>{e.stopPropagation();crmEditTitle(el,card.title);});
         el.addEventListener('click',e=>{if(e.target.closest('input,button'))return;crmOpenActivity(card.id);});
         el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(card.id));e.dataTransfer.effectAllowed='move';});
