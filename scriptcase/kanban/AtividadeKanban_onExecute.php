@@ -16,6 +16,14 @@ $crmCategoria = isset($_GET['crm_categoria']) ? (int) $_GET['crm_categoria'] : 0
 $crmGc        = isset($_GET['crm_gc']) ? trim($_GET['crm_gc']) : '';
 $crmHotel     = isset($_GET['crm_hotel']) ? (int) $_GET['crm_hotel'] : 0;
 $crmDias      = isset($_GET['crm_dias']) ? (int) $_GET['crm_dias'] : 0;
+$crmDataInicio = isset($_GET['crm_data_inicio']) ? trim($_GET['crm_data_inicio']) : '';
+$crmDataFim    = isset($_GET['crm_data_fim']) ? trim($_GET['crm_data_fim']) : '';
+
+$crmValidDate = function($v) {
+    return preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $v) && strtotime($v) !== false && date('Y-m-d', strtotime($v)) === $v;
+};
+if (!$crmValidDate($crmDataInicio)) $crmDataInicio = '';
+if (!$crmValidDate($crmDataFim)) $crmDataFim = '';
 
 $crmEsc = function($v) {
     return str_replace(array('\\', "'"), array('\\\\', "\\'"), (string)$v);
@@ -72,6 +80,17 @@ if ($crmHotel > 0) {
 }
 
 $filtroDias = "Atividade.idAtividade > 0";
+$filtroPeriodo = "Atividade.idAtividade > 0";
+if ($crmDataInicio !== '' && $crmDataFim !== '') {
+    if ($crmDataInicio <= $crmDataFim) {
+        $filtroPeriodo = "Atividade.data >= '" . $crmDataInicio . " 00:00:00'
+                          AND Atividade.data < DATE_ADD('" . $crmDataFim . "', INTERVAL 1 DAY)";
+    }
+} elseif ($crmDataInicio !== '') {
+    $filtroPeriodo = "Atividade.data >= '" . $crmDataInicio . " 00:00:00'";
+} elseif ($crmDataFim !== '') {
+    $filtroPeriodo = "Atividade.data < DATE_ADD('" . $crmDataFim . "', INTERVAL 1 DAY)";
+}
 switch ($crmDias) {
     case 1:
         $filtroDias = "DATEDIFF(NOW(), ultimaAtividadeDataKanban.dataUltimaAtividade) >= 0
@@ -91,7 +110,7 @@ switch ($crmDias) {
         break;
 }
 
-[filtroKanban] = $filtroCategoria . " AND " . $filtroGc . " AND " . $filtroHotel . " AND " . $filtroDias;
+[filtroKanban] = $filtroCategoria . " AND " . $filtroGc . " AND " . $filtroHotel . " AND " . $filtroDias . " AND " . $filtroPeriodo;
 
 // -----------------------------------------------------------------------------
 // Permissões por grupo (preservadas do Kanban anterior)
@@ -295,7 +314,9 @@ $crmJsonFilters = json_encode(array(
     'categoria' => $crmCategoria,
     'gc' => $crmGc,
     'hotel' => $crmHotel,
-    'dias' => $crmDias
+    'dias' => $crmDias,
+    'data_inicio' => $crmDataInicio,
+    'data_fim' => $crmDataFim
 ), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
 
 // -----------------------------------------------------------------------------
@@ -304,9 +325,12 @@ $crmJsonFilters = json_encode(array(
 ?>
 <style>
 #crm-kanban{font-family:Arial,sans-serif;color:#1f2937;padding:12px;box-sizing:border-box}
-.crm-filterbar{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.crm-filterbar{display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:10px;margin-bottom:12px}
 .crm-filter label{display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px}
-.crm-filter select{width:100%;padding:8px 10px;border:1px solid #d7dee8;border-radius:7px;background:#fff;font-size:12px}
+.crm-filter select,.crm-filter input[type="date"]{width:100%;padding:8px 10px;border:1px solid #d7dee8;border-radius:7px;background:#fff;font-size:12px;box-sizing:border-box}
+.crm-filter-period-actions{display:flex;gap:6px;align-items:flex-end}
+.crm-filter-period-actions button{padding:8px 10px;border:1px solid #d7dee8;border-radius:7px;background:#fff;font-size:12px;cursor:pointer}
+.crm-filter-period-actions .crm-apply-period{background:#0f766e;color:#fff;border-color:#0f766e}
 .crm-legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;background:#f8fafc;border:1px solid #e5eaf0;border-radius:8px;margin-bottom:12px;font-size:11px}
 .crm-legend-item{display:flex;align-items:center;gap:5px}
 .crm-dot{width:12px;height:12px;border-radius:3px;display:inline-block}
@@ -362,6 +386,9 @@ $crmJsonFilters = json_encode(array(
         <option value="<?php echo (int)$crmRow[0]; ?>" <?php echo ((int)$crmRow[0] === $crmDias ? 'selected' : ''); ?>><?php echo htmlspecialchars($crmRow[1], ENT_QUOTES, 'UTF-8'); ?></option>
       <?php } ?>
     </select></div>
+    <div class="crm-filter"><label>Período - De</label><input type="date" name="crm_data_inicio" value="<?php echo htmlspecialchars($crmDataInicio, ENT_QUOTES, 'UTF-8'); ?>"></div>
+    <div class="crm-filter"><label>Período - Até</label><input type="date" name="crm_data_fim" value="<?php echo htmlspecialchars($crmDataFim, ENT_QUOTES, 'UTF-8'); ?>"></div>
+    <div class="crm-filter crm-filter-period-actions"><button type="submit" class="crm-apply-period">Aplicar período</button><button type="button" onclick="document.querySelector('[name=crm_data_inicio]').value='';document.querySelector('[name=crm_data_fim]').value='';this.form.submit();">Limpar</button></div>
   </form>
 
   <div class="crm-legend">
