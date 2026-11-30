@@ -23,7 +23,7 @@ Branch de trabalho: `feature/kanban-integrado`
 1. Validar os nomes/formatos de macros globais e variáveis no evento da aplicação.
 2. Testar queries, principalmente os joins de Hotel/AtividadeProduto e os totais das colunas.
 3. Confirmar se a atualização direta de `Atividade.status` e `Atividade.titulo` é compatível com as regras de auditoria/trigger existentes.
-4. Implementar a inclusão de novas atividades. O fluxo antigo delegava essa operação a `AtividadeKanban_ajax`; o schema e os campos obrigatórios para inserir uma atividade não foram fornecidos, então não foi inventada uma inserção.
+4. Inclusão de novas atividades não faz parte do escopo deste Kanban; não haverá botão ou fluxo de criação.
 5. Testar drag-and-drop, filtros, modal, edição e permissões com usuários de cada grupo.
 
 Este é o primeiro commit de implementação e deve ser tratado como versão de desenvolvimento, não como código validado em produção.
