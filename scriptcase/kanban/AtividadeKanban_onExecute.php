@@ -355,7 +355,6 @@ $crmJsonFilters = json_encode(array(
 
 <div id="crm-modal" class="crm-modal" onclick="if(event.target===this)crmCloseModal()">
   <div class="crm-modal-box">
-    <div class="crm-modal-head"><button class="crm-modal-close" onclick="crmCloseModal()">Fechar ✕</button></div>
     <iframe id="crm-modal-frame"></iframe>
   </div>
 </div>
