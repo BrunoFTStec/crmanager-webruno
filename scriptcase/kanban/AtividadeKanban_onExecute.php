@@ -220,6 +220,7 @@ foreach ($crmStatusIds as $crmStatusId) {
                     Atividade.data,
                     ultimaAtividadeDataKanban.dataUltimaAtividade,
                     AtividadeParametroAgrupador.agrupador,
+                    AtividadeParametroAgrupador.termometroPositivo,
                     AtividadeParametroCategoria.categoria,
                     AtividadeParametroTipo.tipo
                  FROM Atividade
@@ -256,13 +257,14 @@ foreach ($crmStatusIds as $crmStatusId) {
             $crmCardTitle = (string)$crmCardRow[1];
             $crmLastActivity = $crmCardRow[3];
             $crmGroupStatus = $crmCardRow[4];
+            $crmTermometroPositivo = $crmCardRow[5];
 
             $crmDaysAgo = 0;
             if (!empty($crmLastActivity)) {
                 $crmDaysAgo = (int)floor((strtotime(date('Y-m-d')) - strtotime(substr($crmLastActivity, 0, 10))) / 86400);
             }
 
-            if ($crmGroupStatus == 'Confirmado') {
+            if ($crmTermometroPositivo == 'Sim') {
                 $crmColor = 'green';
             } elseif ($crmDaysAgo <= 2) {
                 $crmColor = 'green';
@@ -278,8 +280,8 @@ foreach ($crmStatusIds as $crmStatusId) {
                 'id' => $crmCardId,
                 'title' => $crmCardTitle,
                 'date' => $crmCardRow[2],
-                'category' => $crmCardRow[5],
-                'type' => $crmCardRow[6],
+                'category' => $crmCardRow[6],
+                'type' => $crmCardRow[7],
                 'days' => $crmDaysAgo,
                 'color' => $crmColor
             );
@@ -368,7 +370,7 @@ $crmJsonFilters = json_encode(array(
     <span class="crm-legend-item"><i class="crm-dot crm-yellow"></i>3–4 dias</span>
     <span class="crm-legend-item"><i class="crm-dot crm-orange"></i>5–6 dias</span>
     <span class="crm-legend-item"><i class="crm-dot crm-red"></i>7+ dias</span>
-    <span style="color:#64748b">Status Confirmado permanece verde.</span>
+    <span style="color:#64748b">Termômetro positivo permanece verde.</span>
   </div>
   <div id="crm-columns" class="crm-columns"></div>
 </div>
