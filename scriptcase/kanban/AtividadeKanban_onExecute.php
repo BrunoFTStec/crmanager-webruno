@@ -325,10 +325,10 @@ $crmJsonFilters = json_encode(array(
 ?>
 <style>
 #crm-kanban{font-family:Arial,sans-serif;color:#1f2937;padding:12px;box-sizing:border-box}
-.crm-filterbar{display:grid;grid-template-columns:repeat(6,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.crm-filterbar{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;margin-bottom:12px}
 .crm-filter label{display:block;font-size:11px;font-weight:700;color:#64748b;margin-bottom:4px}
 .crm-filter select,.crm-filter input[type="date"]{width:100%;padding:8px 10px;border:1px solid #d7dee8;border-radius:7px;background:#fff;font-size:12px;box-sizing:border-box}
-.crm-filter-period-actions{display:flex;gap:6px;align-items:flex-end}
+.crm-period-row{grid-column:1/-1;display:flex;justify-content:center;align-items:flex-end;gap:12px;margin-top:2px}\n.crm-period-row .crm-filter{width:220px;max-width:28vw}\n.crm-filter-period-actions{display:flex;gap:6px;align-items:flex-end}
 .crm-filter-period-actions button{padding:8px 10px;border:1px solid #d7dee8;border-radius:7px;background:#fff;font-size:12px;cursor:pointer}
 .crm-filter-period-actions .crm-apply-period{background:#0f766e;color:#fff;border-color:#0f766e}
 .crm-legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;background:#f8fafc;border:1px solid #e5eaf0;border-radius:8px;margin-bottom:12px;font-size:11px}
@@ -358,7 +358,7 @@ $crmJsonFilters = json_encode(array(
 .crm-modal-head{display:flex;justify-content:flex-end;padding:6px;background:#f1f5f9}
 .crm-modal-close{border:0;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
 .crm-modal-box iframe{border:0;width:100%;height:100%}
-@media(max-width:850px){.crm-filterbar{grid-template-columns:repeat(2,minmax(130px,1fr))}.crm-column{flex-basis:240px}}
+@media(max-width:850px){.crm-filterbar{grid-template-columns:repeat(2,minmax(130px,1fr))}.crm-period-row{flex-wrap:wrap}.crm-period-row .crm-filter{width:min(220px,44vw);max-width:none}.crm-column{flex-basis:240px}}
 </style>
 
 <div id="crm-kanban">
@@ -386,9 +386,11 @@ $crmJsonFilters = json_encode(array(
         <option value="<?php echo (int)$crmRow[0]; ?>" <?php echo ((int)$crmRow[0] === $crmDias ? 'selected' : ''); ?>><?php echo htmlspecialchars($crmRow[1], ENT_QUOTES, 'UTF-8'); ?></option>
       <?php } ?>
     </select></div>
-    <div class="crm-filter"><label>Período - De</label><input type="date" name="crm_data_inicio" value="<?php echo htmlspecialchars($crmDataInicio, ENT_QUOTES, 'UTF-8'); ?>"></div>
-    <div class="crm-filter"><label>Período - Até</label><input type="date" name="crm_data_fim" value="<?php echo htmlspecialchars($crmDataFim, ENT_QUOTES, 'UTF-8'); ?>"></div>
-    <div class="crm-filter crm-filter-period-actions"><button type="submit" class="crm-apply-period">Aplicar período</button><button type="button" onclick="document.querySelector('[name=crm_data_inicio]').value='';document.querySelector('[name=crm_data_fim]').value='';this.form.submit();">Limpar</button></div>
+    <div class="crm-period-row">
+      <div class="crm-filter"><label>Período - De</label><input type="date" name="crm_data_inicio" value="<?php echo htmlspecialchars($crmDataInicio, ENT_QUOTES, 'UTF-8'); ?>"></div>
+      <div class="crm-filter"><label>Período - Até</label><input type="date" name="crm_data_fim" value="<?php echo htmlspecialchars($crmDataFim, ENT_QUOTES, 'UTF-8'); ?>"></div>
+      <div class="crm-filter crm-filter-period-actions"><button type="submit" class="crm-apply-period">Aplicar período</button><button type="button" onclick="document.querySelector('[name=crm_data_inicio]').value='';document.querySelector('[name=crm_data_fim]').value='';this.form.submit();">Limpar</button></div>
+    </div>
   </form>
 
   <div class="crm-legend">
