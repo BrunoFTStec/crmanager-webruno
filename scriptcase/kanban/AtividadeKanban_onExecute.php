@@ -300,7 +300,9 @@ $crmJsonFilters = json_encode(array(
 .crm-card-list{padding:8px;min-height:180px}
 .crm-card{background:white;border:1px solid #e2e8f0;border-left:5px solid #22c55e;border-radius:8px;padding:9px;margin-bottom:8px;box-shadow:0 1px 2px #0000000b;cursor:grab}
 .crm-card.yellow{border-left-color:#eab308}.crm-card.orange{border-left-color:#f97316}.crm-card.red{border-left-color:#ef4444}
-.crm-card-title{font-size:12px;font-weight:700;line-height:1.35;margin-bottom:6px;display:flex;gap:6px}
+.crm-card-title{font-size:12px;font-weight:700;line-height:1.35;margin-bottom:6px;display:flex;gap:6px;align-items:flex-start}
+.crm-title-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.crm-edit-title{border:0;background:#f1f5f9;border-radius:4px;padding:1px 5px;color:#64748b;cursor:pointer;font-size:11px}
 .crm-card-title input{width:100%;font-size:12px;border:1px solid #93c5fd;border-radius:4px;padding:3px}
 .crm-card-id{font-size:10px;color:#64748b;white-space:nowrap}
 .crm-card-value{font-size:12px;font-weight:700;color:#0f766e;margin-bottom:5px}
@@ -383,9 +385,9 @@ $crmJsonFilters = json_encode(array(
         el.className='crm-card '+card.color;
         el.draggable=true;
         el.dataset.id=card.id;
-        el.innerHTML='<div class="crm-card-title"><span class="crm-card-id">#'+card.id+'</span><span class="crm-title-text">'+escapeHtml(card.title)+'</span></div><div class="crm-card-value">'+money(card.value)+'</div><div class="crm-card-dates"><span>Evento: '+date(card.date)+'</span><span>Orçamento: '+date(card.start)+' — '+date(card.end)+'</span><span>Última atividade: '+date(card.last_activity)+'</span></div>';
-        el.addEventListener('dblclick',e=>{e.stopPropagation();crmEditTitle(el,card.title);});
-        el.addEventListener('click',e=>{if(e.target.closest('input'))return;crmOpenActivity(card.id);});
+        el.innerHTML='<div class="crm-card-title"><span class="crm-card-id">#'+card.id+'</span><span class="crm-title-text">'+escapeHtml(card.title)+'</span><button class="crm-edit-title" type="button" title="Editar título">✎</button></div><div class="crm-card-value">'+money(card.value)+'</div><div class="crm-card-dates"><span>Evento: '+date(card.date)+'</span><span>Orçamento: '+date(card.start)+' — '+date(card.end)+'</span><span>Última atividade: '+date(card.last_activity)+'</span></div>';
+        el.querySelector('.crm-edit-title').addEventListener('click',e=>{e.stopPropagation();crmEditTitle(el,card.title);});
+        el.addEventListener('click',e=>{if(e.target.closest('input,button'))return;crmOpenActivity(card.id);});
         el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(card.id));e.dataTransfer.effectAllowed='move';});
         list.appendChild(el);
       });
