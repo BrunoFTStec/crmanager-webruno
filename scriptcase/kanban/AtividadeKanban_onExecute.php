@@ -230,16 +230,19 @@ foreach ($crmStatusIds as $crmStatusId) {
 
     // Total da coluna calculado sobre todas as atividades filtradas (não apenas os 10 cards exibidos).
     $sqlTotalStatus = "SELECT SUM(Orcamento.valorTotal)
-                       FROM Atividade
-                       LEFT JOIN AtividadeProduto ON AtividadeProduto.idAtividade = Atividade.idAtividade
-                       LEFT JOIN Orcamento ON Orcamento.idAtividade = Atividade.idAtividade
-                       LEFT JOIN Cliente ON Cliente.idCliente = Atividade.idCliente
-                       LEFT JOIN ultimaAtividadeDataKanban ON ultimaAtividadeDataKanban.IDAtividade = Atividade.idAtividade
-                       LEFT JOIN AtividadeParametroStatus ON AtividadeParametroStatus.id = Atividade.status
-                       WHERE Atividade.idProprietario IN ([proprietario])
-                         AND Atividade.status = " . (int)$crmStatusId . "
-                         AND " . $filtroPorGrupo . "
-                         AND [filtroKanban]";
+                       FROM Orcamento
+                       INNER JOIN (
+                           SELECT DISTINCT Atividade.idAtividade
+                           FROM Atividade
+                           LEFT JOIN AtividadeProduto ON AtividadeProduto.idAtividade = Atividade.idAtividade
+                           LEFT JOIN Cliente ON Cliente.idCliente = Atividade.idCliente
+                           LEFT JOIN ultimaAtividadeDataKanban ON ultimaAtividadeDataKanban.IDAtividade = Atividade.idAtividade
+                           LEFT JOIN AtividadeParametroStatus ON AtividadeParametroStatus.id = Atividade.status
+                           WHERE Atividade.idProprietario IN ([proprietario])
+                             AND Atividade.status = " . (int)$crmStatusId . "
+                             AND " . $filtroPorGrupo . "
+                             AND [filtroKanban]
+                       ) CRM_AtividadesFiltradas ON CRM_AtividadesFiltradas.idAtividade = Orcamento.idAtividade";
     sc_lookup(crmTotal, $sqlTotalStatus);
     $crmTotalStatus = (isset({crmTotal[0][0]}) && {crmTotal[0][0]} !== null) ? (float){crmTotal[0][0]} : 0;
 
