@@ -302,8 +302,8 @@ $crmJsonFilters = json_encode(array(
 .crm-edit-title{border:0;background:#f1f5f9;border-radius:4px;padding:1px 5px;color:#64748b;cursor:pointer;font-size:11px}
 .crm-card-title input{width:100%;font-size:12px;border:1px solid #93c5fd;border-radius:4px;padding:3px}
 .crm-card-id{font-size:10px;color:#64748b;white-space:nowrap}
-.crm-card-info{font-size:10px;color:#64748b;display:flex;flex-direction:column;gap:3px}
-.crm-card-date{font-size:12px;font-weight:700;color:#0f766e;margin-bottom:5px}
+.crm-card-info{display:flex;flex-direction:column;gap:2px}
+.crm-card-date{font-size:12px;font-weight:700;color:#0f766e;margin-bottom:2px}
 .crm-drop-hint{font-size:10px;color:#94a3b8;text-align:center;padding:12px}
 .crm-empty{font-size:11px;color:#94a3b8;text-align:center;padding:14px}
 .crm-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99999;display:none;align-items:center;justify-content:center;padding:2vh}
@@ -381,7 +381,7 @@ $crmJsonFilters = json_encode(array(
         el.className='crm-card '+card.color;
         el.draggable=true;
         el.dataset.id=card.id;
-        el.innerHTML='<div class="crm-card-title"><span class="crm-card-id">#'+card.id+'</span><span class="crm-title-text">'+escapeHtml(card.title)+'</span><button class="crm-edit-title" type="button" title="Editar título">✎</button></div><div class="crm-card-date">Data: '+date(card.date)+'</div><div class="crm-card-info"><span>Categoria: '+escapeHtml(card.category||'—')+'</span><span>Tipo: '+escapeHtml(card.type||'—')+'</span></div>';
+        el.innerHTML='<div class="crm-card-title"><span class="crm-card-id">#'+card.id+'</span><span class="crm-title-text">'+escapeHtml(card.title)+'</span><button class="crm-edit-title" type="button" title="Editar título">✎</button></div><div class="crm-card-info"><span class="crm-card-date">'+date(card.date)+'</span><span class="crm-card-date">'+escapeHtml(card.category||'—')+'</span><span class="crm-card-date">'+escapeHtml(card.type||'—')+'</span></div>';
         el.querySelector('.crm-edit-title').addEventListener('click',e=>{e.stopPropagation();crmEditTitle(el,card.title);});
         el.addEventListener('click',e=>{if(e.target.closest('input,button'))return;crmOpenActivity(card.id);});
         el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(card.id));e.dataTransfer.effectAllowed='move';});
