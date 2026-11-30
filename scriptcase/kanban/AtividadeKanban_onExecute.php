@@ -228,7 +228,21 @@ foreach ($crmStatusIds as $crmStatusId) {
                  LIMIT 10";
     sc_lookup(crmCards, $sqlCards);
 
-    $crmTotalStatus = 0;
+    // Total da coluna calculado sobre todas as atividades filtradas (não apenas os 10 cards exibidos).
+    $sqlTotalStatus = "SELECT SUM(Orcamento.valorTotal)
+                       FROM Atividade
+                       LEFT JOIN AtividadeProduto ON AtividadeProduto.idAtividade = Atividade.idAtividade
+                       LEFT JOIN Orcamento ON Orcamento.idAtividade = Atividade.idAtividade
+                       LEFT JOIN Cliente ON Cliente.idCliente = Atividade.idCliente
+                       LEFT JOIN ultimaAtividadeDataKanban ON ultimaAtividadeDataKanban.IDAtividade = Atividade.idAtividade
+                       LEFT JOIN AtividadeParametroStatus ON AtividadeParametroStatus.id = Atividade.status
+                       WHERE Atividade.idProprietario IN ([proprietario])
+                         AND Atividade.status = " . (int)$crmStatusId . "
+                         AND " . $filtroPorGrupo . "
+                         AND [filtroKanban]";
+    sc_lookup(crmTotal, $sqlTotalStatus);
+    $crmTotalStatus = (isset({crmTotal[0][0]}) && {crmTotal[0][0]} !== null) ? (float){crmTotal[0][0]} : 0;
+
     if (isset({crmCards[0][0]})) {
         foreach ({crmCards} as $crmCardRow) {
             $crmCardId = (int)$crmCardRow[0];
@@ -254,7 +268,6 @@ foreach ($crmStatusIds as $crmStatusId) {
                 $crmColor = 'red';
             }
 
-            $crmTotalStatus += $crmValue;
             $crmBoards[$crmStatusId]['cards'][] = array(
                 'id' => $crmCardId,
                 'title' => $crmCardTitle,
