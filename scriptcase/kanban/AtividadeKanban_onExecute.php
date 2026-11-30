@@ -145,12 +145,32 @@ if (isset($_POST['crm_action'])) {
                          WHERE Atividade.idAtividade = " . $crmId
                            . " AND Atividade.idProprietario IN ([proprietario]) " . $crmPermissionSql;
     } else {
+        // Status recebido corresponde ao ID da coluna de destino do Kanban.
         $crmStatus = (int)$_POST['value'];
+
+        // Update conforme a regra enviada: status da atividade pelo ID da atividade.
+        // Mantém o proprietário e as restrições adicionais para o grupo 4.
         $crmSqlUpdate = "UPDATE Atividade
-                         LEFT JOIN Cliente ON Cliente.idCliente = Atividade.idCliente
-                         SET Atividade.status = " . $crmStatus . "
-                         WHERE Atividade.idAtividade = " . $crmId
-                           . " AND Atividade.idProprietario IN ([proprietario]) " . $crmPermissionSql;
+                         SET status = " . $crmStatus . "
+                         WHERE idAtividade = " . $crmId
+                           . " AND idProprietario IN ([proprietario])";
+
+        if ($crmGrupo == 4) {
+            $crmSqlUpdate .= " AND (
+                criadoPor = '" . $crmEsc($usuario) . "'
+                OR participante LIKE '%;" . $crmEsc($usuario) . ";%'
+                OR participante LIKE '%;" . $crmEsc($usuario) . "'
+                OR participante LIKE '" . $crmEsc($usuario) . ";%'
+                OR participante = '" . $crmEsc($usuario) . "'
+                OR idCliente IN (
+                    SELECT Cliente.idCliente
+                    FROM Cliente
+                    WHERE Cliente.gc1 = '" . $crmEsc($usuario) . "'
+                       OR Cliente.gc2 = '" . $crmEsc($usuario) . "'
+                       OR Cliente.gc3 = '" . $crmEsc($usuario) . "'
+                )
+            )";
+        }
     }
 
     sc_exec_sql($crmSqlUpdate);
